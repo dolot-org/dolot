@@ -236,3 +236,12 @@ export interface SyncResult {
   missing: number;
   unmanaged: { type: string; name: string; content: string }[];
 }
+
+export type McpScope = 'read' | 'manage';
+
+export interface McpConnection {
+  id: string;
+  scope: McpScope;
+  approvedAt: number;
+  expiresAt: number;
+}

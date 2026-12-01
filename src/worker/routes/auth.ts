@@ -1,4 +1,3 @@
-import { generateAuthenticationOptions, verifyAuthenticationResponse, type AuthenticationResponseJSON } from '@simplewebauthn/server';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { normalizeUsername, USERNAME_RE } from '../../shared/dns';
@@ -6,7 +5,7 @@ import { LEGAL_VERSION } from '../../shared/legal';
 import type { Me } from '../../shared/types';
 import type { AppEnv, Ctx, UserRow } from '../env';
 import { auditStmt } from '../lib/audit';
-import { challengeRp, credentialStatement, registrationOptions, transportsOf, verificationBody, type CredentialRow } from '../lib/credentials';
+import { credentialStatement, registrationOptions, verificationBody } from '../lib/credentials';
 import { userQuota } from '../lib/domains';
 import { adminUsernames, rateLimit, verifyTurnstile } from '../lib/guard';
 import { fail, readBody } from '../lib/http';
@@ -16,7 +15,8 @@ import {
   assertSignupDevice, existingDevice, fingerprintInput, insertSignupDevice, signupDevice, type SignupDevice,
 } from '../lib/signup-device';
 import { cleanText, clientIp, isUniqueError, now, parseJson, randomId } from '../lib/util';
-import { putChallenge, rpInfo, takeChallenge } from '../lib/webauthn';
+import { takeChallenge } from '../lib/webauthn';
+import { loginOptions, verifyLogin } from '../lib/login';
 
 export const auth = new Hono<AppEnv>();
 
@@ -113,41 +113,9 @@ auth.post('/register/verify', pwaGuard, async (c) => {
   return c.json(await meDto(c, user), 201);
 });
 
-auth.post('/login/options', pwaGuard, async (c) => {
-  const { DB } = c.env;
-  await rateLimit(DB, 'login-options:' + clientIp(c), 40, 60_000);
-  const rp = rpInfo(c);
-  const options = await generateAuthenticationOptions({ rpID: rp.rpID, userVerification: 'required' });
-  const challengeId = await putChallenge(DB, 'login', options.challenge, null, { origin: rp.origin, rpID: rp.rpID });
-  return c.json({ challengeId, options });
-});
-
+auth.post('/login/options', pwaGuard, (c) => loginOptions(c, 'login'));
 auth.post('/login/verify', pwaGuard, async (c) => {
-  const { DB } = c.env;
-  await rateLimit(DB, 'login-verify:' + clientIp(c), 40, 60_000);
-  const body = await readBody(c, verificationBody);
-  const challenge = await takeChallenge(DB, body.challengeId, 'login');
-  const expected = challengeRp(c, challenge);
-  const row = await DB.prepare('SELECT * FROM credentials WHERE id = ?').bind(body.response.id).first<CredentialRow>();
-  if (!row) fail(400, 'passkey_unknown');
-  const user = await DB.prepare('SELECT * FROM users WHERE id = ?').bind(row.user_id).first<UserRow>();
-  if (!user) fail(400, 'passkey_unknown');
-  const response = body.response as unknown as AuthenticationResponseJSON;
-  const handle = response.response?.userHandle;
-  if (handle && handle !== btoa(user.id).replace(/=+$/, '')) fail(400, 'passkey_failed');
-  const result = await verifyAuthenticationResponse({
-    response, ...expected, requireUserVerification: true,
-    credential: { id: row.id, publicKey: Uint8Array.from(atob(row.public_key), (v) => v.charCodeAt(0)), counter: row.counter, transports: transportsOf(row) },
-  }).catch(() => fail(400, 'passkey_failed'));
-  if (!result.verified) fail(400, 'passkey_failed');
-  if (user.status === 'banned') fail(403, 'banned', { reason: user.ban_reason ?? '' });
-  const info = result.authenticationInfo;
-  const t = now();
-  const saved = await DB.prepare(
-    'UPDATE credentials SET counter = ?, backed_up = ?, last_used_at = ? WHERE id = ? AND counter = ? AND EXISTS (SELECT 1 FROM users WHERE id = ? AND status = ?)',
-  ).bind(info.newCounter, +info.credentialBackedUp, t, row.id, row.counter, user.id, 'active').run();
-  if (!saved.meta.changes) fail(400, 'passkey_failed');
-  await DB.prepare('UPDATE users SET last_login_at = ? WHERE id = ?').bind(t, user.id).run();
-  await createSession(c, user.id, row.id);
+  const { user, credentialId } = await verifyLogin(c, 'login');
+  await createSession(c, user.id, credentialId);
   return c.json(await meDto(c, user));
 });

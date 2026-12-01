@@ -6,6 +6,7 @@ import { ActionFeedback, ConfirmAction, Empty, Field, formData, PageTitle, Panel
 import { api, invalidate, setMe, useApiQuery } from '../lib/api';
 import { addPasskey } from '../lib/passkey';
 import { useLocale } from '../lib/preferences';
+import { McpConnections } from './Mcp';
 
 export function Account({ me }: { me: Me }) {
   const { tr } = useLocale();
@@ -36,6 +37,7 @@ export function Account({ me }: { me: Me }) {
     <Passkeys />
     </div>
     <Sessions />
+    <McpConnections />
     <Panel title={tr('删除账户', 'Delete account')} className="danger-zone">
       <p className="muted">{tr('请先释放或转移所有域名 删除后 Passkey 和登录会话会被清除', 'Release or transfer your domains first Deleting your account removes passkeys and sessions')}</p>
       <div><ConfirmAction label={tr('删除账户', 'Delete account')} expected={me.username} onConfirm={async () => {

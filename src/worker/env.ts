@@ -1,7 +1,7 @@
 import type { MailSender } from './lib/mail';
 import type { Context } from 'hono';
 import type { Lang } from '../shared/messages';
-import type { Role, UserStatus } from '../shared/types';
+import type { McpScope, Role, UserStatus } from '../shared/types';
 
 export interface Env {
   DB: D1Database;
@@ -52,6 +52,7 @@ export type AppEnv = {
     user: UserRow | null;
     session: SessionState | null;
     lang: Lang;
+    mcpScope?: McpScope;
   };
 };
 

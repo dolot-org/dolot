@@ -145,7 +145,9 @@ export function SignUp({ config }: { config: PublicConfig }) {
             onChange={(event) => setAccepted(event.target.checked)} aria-labelledby="legal-consent-text" />
           <span id="legal-consent-text">
             <label htmlFor="legal-consent">{tr('我已阅读并同意', 'I have read and agree to the')}</label>{' '}
-            <Link className="text-link" to="/agreement" target="_blank" rel="noopener">{tr('用户协议', 'User Agreement')}</Link>{' '}
+            <Link className="text-link" to="/agreement" target="_blank" rel="noopener">{tr('用户协议', 'User Agreement')}</Link>
+            {tr('、', ', ')}{' '}
+            <Link className="text-link" to="/privacy" target="_blank" rel="noopener">{tr('隐私政策', 'Privacy Policy')}</Link>{' '}
             {tr('和', 'and')}{' '}
             <Link className="text-link" to="/terms" target="_blank" rel="noopener">{tr('服务条款', 'Terms of Service')}</Link>
           </span>

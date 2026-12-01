@@ -474,6 +474,7 @@ select.address-suffix:focus { outline: none; }
 
 .legal-document .panel { gap: .9rem; }
 .legal-document p { max-width: 42em; line-height: 1.8; color: var(--ink-soft); }
+.legal-document ul, .legal-document ol { max-width: 42em; margin: 0; padding-left: 1.35rem; display: grid; gap: .45rem; line-height: 1.8; color: var(--ink-soft); }
 .contact-line { text-align: center; font-size: .92rem; }
 
 /* ---------- 管理后台 ---------- */

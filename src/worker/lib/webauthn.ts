@@ -18,7 +18,7 @@ export function rpInfo(c: Ctx) {
   };
 }
 
-export type ChallengeKind = 'register' | 'login' | 'add-passkey';
+export type ChallengeKind = 'register' | 'login' | 'add-passkey' | 'mcp-login';
 
 export interface ChallengeRow {
   id: string;

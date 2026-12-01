@@ -1,0 +1,69 @@
+name: Dotlo MCP binaries
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['mcp-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  binary:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            asset: dotlo-mcp-linux-x64
+          - runner: ubuntu-22.04-arm
+            asset: dotlo-mcp-linux-arm64
+          - runner: macos-15-intel
+            asset: dotlo-mcp-macos-x64
+          - runner: macos-15
+            asset: dotlo-mcp-macos-arm64
+          - runner: windows-2025
+            asset: dotlo-mcp-windows-x64.exe
+            suffix: .exe
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build Dotlo MCP
+        run: cargo build --locked --release --manifest-path mcp/Cargo.toml
+      - name: Name the release binary
+        shell: bash
+        run: cp "mcp/target/release/dotlo-mcp${{ matrix.suffix }}" "${{ matrix.asset }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/mcp-v')
+    needs: binary
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: dotlo-mcp-*
+          merge-multiple: true
+          path: binaries
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          [[ "$TAG" =~ ^mcp-v[0-9][A-Za-z0-9.-]*$ ]]
+          (cd binaries && sha256sum dotlo-mcp-* > SHA256SUMS)
+          sed "s/mcp-v0.1.0/$TAG/g" scripts/install-mcp.sh > binaries/install-mcp.sh
+          sed "s/mcp-v0.1.0/$TAG/g" scripts/install-mcp.ps1 > binaries/install-mcp.ps1
+          gh release create "$TAG" binaries/* --verify-tag --generate-notes

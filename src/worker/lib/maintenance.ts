@@ -63,6 +63,7 @@ export async function maintenance(env: Env) {
 
   await db.batch([
     db.prepare('DELETE FROM challenges WHERE expires_at < ?').bind(t),
+    db.prepare('DELETE FROM mcp_authorizations WHERE expires_at < ?').bind(t),
     db.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(t),
     db.prepare('DELETE FROM domain_locks WHERE expires_at < ?').bind(t),
     db.prepare('DELETE FROM rate_limits WHERE reset_at < ?').bind(t),

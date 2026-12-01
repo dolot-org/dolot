@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#2947d1" />
+  <title>Dotlo — 公益子域名与 DNS 管理平台</title>
+  <meta name="description" content="Dotlo 是免费开源的子域名注册、DNS 管理与内置邮箱 PWA，基于 Cloudflare Workers、D1 与 Passkey 构建" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    try {
+      var prefs = JSON.parse(localStorage.getItem('dotlo-site-prefs') || '{}');
+      if (prefs.theme === 'light' || prefs.theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', prefs.theme);
+      }
+      if (prefs.lang === 'en' || prefs.lang === 'zh') {
+        document.documentElement.lang = prefs.lang === 'zh' ? 'zh-CN' : 'en';
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main" data-zh="跳到正文" data-en="Skip to content">跳到正文</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="logo" href="#top" aria-label="Dotlo">
+        <span class="logo-mark" aria-hidden="true"><i></i></span>
+        <span>dotlo<span class="logo-period">.</span></span>
+      </a>
+
+      <nav class="main-nav" aria-label="主导航">
+        <a href="#features" data-zh="核心能力" data-en="Features">核心能力</a>
+        <a href="#architecture" data-zh="架构" data-en="Architecture">架构</a>
+        <a href="#mcp" data-zh="Dotlo MCP" data-en="Dotlo MCP">Dotlo MCP</a>
+        <a href="#deploy" data-zh="自部署" data-en="Self-host">自部署</a>
+      </nav>
+
+      <div class="top-actions">
+        <a class="button secondary nav-cta" href="https://app.dotlo.org/directory" target="_blank" rel="noopener" data-zh="域名目录" data-en="Directory">域名目录</a>
+        <button class="icon-button lang-button" id="lang-toggle" type="button" aria-label="切换语言">EN</button>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="切换主题">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="container section-hero" id="top">
+      <div class="hero">
+        <div class="hero-top">
+          <div class="hero-copy">
+            <div class="hero-eyebrow">
+              <span class="pill-signal" data-zh="AGPL-3.0 开源项目" data-en="AGPL-3.0 Open Source">AGPL-3.0 开源项目</span>
+              <span class="pill-ghost" data-zh="Cloudflare 边缘驱动" data-en="Powered by Cloudflare Edge">Cloudflare 边缘驱动</span>
+            </div>
+            <h1 data-zh="你的域名&#10;自由解析" data-en="A domain&#10;of your own">你的域名<br />自由解析<span class="hero-dot" aria-hidden="true"></span></h1>
+            <p class="hero-lead" data-zh="免费注册子域名、用 Passkey 无密码登录、即时发布 Cloudflare DNS 记录，并可一键认领同名邮箱与接入 AI MCP 工作流" data-en="Claim free subdomains, sign in with passkeys, publish Cloudflare DNS records in seconds, and pair a built-in mailbox or AI MCP client">
+              免费注册子域名、用 Passkey 无密码登录、即时发布 Cloudflare DNS 记录，并可一键认领同名邮箱与接入 AI MCP 工作流
+            </p>
+            <div class="hero-actions">
+              <a class="button light" href="https://app.dotlo.org/" target="_blank" rel="noopener">
+                <span data-zh="打开 Dotlo 应用" data-en="Open Dotlo App">打开 Dotlo 应用</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M7 7h10v10"/>
+                </svg>
+              </a>
+              <a class="button on-hero" href="https://github.com/dolot-org/dolot" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
+                  <path d="M9 18c-4.51 2-5-2-7-2"/>
+                </svg>
+                <span data-zh="GitHub 仓库" data-en="GitHub">GitHub 仓库</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-playground" aria-label="域名与邮箱预览">
+            <div class="playground-bar">
+              <label class="sr-only" for="preview-label" data-zh="输入前缀预览" data-en="Type a prefix">输入前缀预览</label>
+              <input id="preview-label" class="mono" type="text" value="studio" maxlength="32" spellcheck="false" autocomplete="off" placeholder="your-name" />
+              <span class="playground-dot">.</span>
+              <select id="preview-suffix" class="mono" aria-label="选择后缀">
+                <option value="dotlo.org">dotlo.org</option>
+                <option value="dev.dotlo.org">dev.dotlo.org</option>
+                <option value="app.dotlo.org">app.dotlo.org</option>
+              </select>
+              <a class="button signal-btn" id="preview-go" href="https://app.dotlo.org/" target="_blank" rel="noopener" data-zh="去认领" data-en="Claim">去认领</a>
+            </div>
+
+            <div class="playground-cards">
+              <div class="preview-card">
+                <span class="preview-tag" data-zh="子域名与 DNS" data-en="Subdomain & DNS">子域名与 DNS</span>
+                <strong class="mono preview-fqdn" id="out-fqdn">studio.dotlo.org</strong>
+                <div class="preview-records mono">
+                  <span>A 203.0.113.42</span>
+                  <span>CNAME edge.pages.dev</span>
+                  <span>TXT v=spf1 ...</span>
+                </div>
+              </div>
+              <div class="preview-card">
+                <span class="preview-tag" data-zh="同名邮箱" data-en="Matching Mailbox">同名邮箱</span>
+                <strong class="mono preview-fqdn" id="out-mail">studio@dotlo.org</strong>
+                <div class="preview-records mono">
+                  <span data-zh="1,000 封邮件" data-en="1,000 messages">1,000 封邮件</span>
+                  <span>100 MiB R2</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Facts Strip -->
+      <dl class="facts-strip">
+        <div class="fact-item">
+          <dt data-zh="认证方式" data-en="Authentication">认证方式</dt>
+          <dd data-zh="Passkey / WebAuthn" data-en="Passkey / WebAuthn">Passkey / WebAuthn</dd>
+        </div>
+        <div class="fact-item">
+          <dt data-zh="边缘运行" data-en="Edge Runtime">边缘运行</dt>
+          <dd data-zh="Workers + D1 + DNS" data-en="Workers + D1 + DNS">Workers + D1 + DNS</dd>
+        </div>
+        <div class="fact-item">
+          <dt data-zh="AI 工具链" data-en="AI Tooling">AI 工具链</dt>
+          <dd data-zh="Rust MCP 本地桥接" data-en="Rust MCP Server">Rust MCP 本地桥接</dd>
+        </div>
+        <div class="fact-item">
+          <dt data-zh="开源协议" data-en="License">开源协议</dt>
+          <dd>AGPL-3.0</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Features Bento -->
+    <section class="container section" id="features">
+      <div class="section-head">
+        <span class="eyebrow" data-zh="核心能力" data-en="Capabilities">核心能力</span>
+        <h2 data-zh="为个人开发者与公益服务打造" data-en="Built for developers and community DNS">为个人开发者与公益服务打造</h2>
+        <p data-zh="从无密码登录到边缘邮件收发，所有模块围绕同一套轻量边缘架构协同工作" data-en="From passwordless sign-in to edge mail delivery, every capability runs on one cohesive serverless stack">
+          从无密码登录到边缘邮件收发，所有模块围绕同一套轻量边缘架构协同工作
+        </p>
+      </div>
+
+      <div class="bento">
+        <article class="card card-wide accent-surface">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+            </svg>
+          </div>
+          <h3 data-zh="Passkey 原生无密码" data-en="Passkey-first authentication">Passkey 原生无密码</h3>
+          <p data-zh="彻底告别密码与找回邮件，直接使用设备生物识别或安全密钥完成注册与登录，支持单账户绑定多枚 Passkey 与设备重复注册防护" data-en="No passwords or reset emails. Sign up and sign in with device biometrics or hardware security keys, bind multiple passkeys per account, and prevent duplicate abuse">
+            彻底告别密码与找回邮件，直接使用设备生物识别或安全密钥完成注册与登录，支持单账户绑定多枚 Passkey 与设备重复注册防护
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>
+            </svg>
+          </div>
+          <h3 data-zh="实时 DNS 编排" data-en="Instant Cloudflare DNS">实时 DNS 编排</h3>
+          <p data-zh="支持 A、AAAA、CNAME、TXT、MX、SRV 等常见记录校验与实时同步，内置域名续期、账户间过户以及每小时自动到期回收任务" data-en="Validate and publish A, AAAA, CNAME, TXT, MX, and SRV records directly to Cloudflare DNS with renewals, account transfers, and hourly expiration cleanup">
+            支持 A、AAAA、CNAME、TXT、MX、SRV 等常见记录校验与实时同步，内置域名续期、账户间过户以及每小时自动到期回收任务
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+          </div>
+          <h3 data-zh="内置同名邮箱" data-en="Built-in mailbox">内置同名邮箱</h3>
+          <p data-zh="后缀开启邮件能力后，认领子域名可同步锁定同名邮箱。基于 Email Routing 与 R2 存储附件，单箱 1,000 封 / 100 MiB，支持收发与草稿" data-en="Claim a matching email address alongside your subdomain. Powered by Email Routing and private R2 storage with 1,000 messages and 100 MiB per mailbox">
+            后缀开启邮件能力后，认领子域名可同步锁定同名邮箱。基于 Email Routing 与 R2 存储附件，单箱 1,000 封 / 100 MiB，支持收发与草稿
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>
+            </svg>
+          </div>
+          <h3 data-zh="独立 PWA 体验" data-en="Installable PWA">独立 PWA 体验</h3>
+          <p data-zh="采用 React 19 与 Vite PWA 构建，桌面与移动端均可安装为主屏幕独立应用，支持浅深色与中英双语即时切换" data-en="Built with React 19 and Vite PWA. Installable on desktop and mobile with standalone mode enforcement, instant theme switching, and bilingual UI">
+            采用 React 19 与 Vite PWA 构建，桌面与移动端均可安装为主屏幕独立应用，支持浅深色与中英双语即时切换
+          </p>
+        </article>
+
+        <article class="card card-wide">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <h3 data-zh="治理、审计与源码透明" data-en="Governance, audit & source transparency">治理、审计与源码透明</h3>
+          <p data-zh="内置管理员控制台管理后缀配额、人工审核、保留词与滥用举报，支持 Turnstile 人机验证。遵循 AGPL-3.0 协议，界面与响应头均公开对应源码提交" data-en="Admin console for suffix quotas, registration reviews, reserved names, and abuse reports with optional Turnstile checks. AGPL-3.0 compliant with corresponding-source headers">
+            内置管理员控制台管理后缀配额、人工审核、保留词与滥用举报，支持 Turnstile 人机验证。遵循 AGPL-3.0 协议，界面与响应头均公开对应源码提交
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="container section" id="architecture">
+      <div class="section-head">
+        <span class="eyebrow" data-zh="技术架构" data-en="Architecture">技术架构</span>
+        <h2 data-zh="零传统服务器，全栈跑在边缘网络" data-en="Zero origin servers, full stack on the edge">零传统服务器，全栈跑在边缘网络</h2>
+        <p data-zh="静态资源、Hono API、D1 关系型数据库与定时回收任务统一打包进单个 Cloudflare Worker" data-en="Static assets, Hono API, D1 SQLite, and hourly cron maintenance live inside a single Cloudflare Worker deployment">
+          静态资源、Hono API、D1 关系型数据库与定时回收任务统一打包进单个 Cloudflare Worker
+        </p>
+      </div>
+
+      <div class="arch-grid">
+        <div class="arch-tier">
+          <span class="tier-label mono">01 / CLIENT</span>
+          <h3 data-zh="前端与 AI 入口" data-en="Frontend & AI Clients">前端与 AI 入口</h3>
+          <ul class="arch-list">
+            <li><strong>React 19 + TypeScript</strong><span data-zh="PWA 界面与本地 Passkey 交互" data-en="PWA interface & WebAuthn flows">PWA 界面与本地 Passkey 交互</span></li>
+            <li><strong>Dotlo MCP (Rust)</strong><span data-zh="本地 stdio 协议接入 AI 编辑器" data-en="Local stdio bridge for AI tools">本地 stdio 协议接入 AI 编辑器</span></li>
+          </ul>
+        </div>
+
+        <div class="arch-tier tier-core">
+          <span class="tier-label mono">02 / EDGE WORKER</span>
+          <h3 data-zh="Cloudflare Workers + Hono" data-en="Cloudflare Workers + Hono">Cloudflare Workers + Hono</h3>
+          <ul class="arch-list">
+            <li><strong>/api/*</strong><span data-zh="鉴权、域名校验、邮件与管理接口" data-en="Auth, DNS validation, mail & admin">鉴权、域名校验、邮件与管理接口</span></li>
+            <li><strong>Cron 17 * * * *</strong><span data-zh="每小时自动处理到期、回收与垃圾箱清理" data-en="Hourly expiration, reclamation & cleanup">每小时自动处理到期、回收与垃圾箱清理</span></li>
+          </ul>
+        </div>
+
+        <div class="arch-tier">
+          <span class="tier-label mono">03 / STORAGE &amp; DNS</span>
+          <h3 data-zh="持久化与解析层" data-en="State & Resolution">持久化与解析层</h3>
+          <ul class="arch-list">
+            <li><strong>Cloudflare D1 &amp; DNS</strong><span data-zh="账户、域名状态与区域记录发布" data-en="Accounts, claims & live zone records">账户、域名状态与区域记录发布</span></li>
+            <li><strong>R2 &amp; Email Service</strong><span data-zh="邮件附件存储与收发路由" data-en="Mail attachments & inbound/outbound routing">邮件附件存储与收发路由</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- MCP Showcase -->
+    <section class="container section" id="mcp">
+      <div class="mcp-panel">
+        <div class="mcp-info">
+          <span class="eyebrow" data-zh="Dotlo MCP" data-en="Dotlo MCP">Dotlo MCP</span>
+          <h2 data-zh="让 AI 助手直接管理你的子域名" data-en="Let your AI client manage your subdomains">让 AI 助手直接管理你的子域名</h2>
+          <p data-zh="Dotlo MCP 使用 Rust 编写，通过标准输入输出与 Codex、Claude Code、Cursor、Claude Desktop 和 VS Code 通信。浏览器配对码 + Passkey 确认授权，支持只读模式与网页端随时吊销" data-en="Written in Rust, Dotlo MCP connects over stdio to Codex, Claude Code, Cursor, Claude Desktop, and VS Code. Pair in your browser with a passkey, scope to read-only anytime, and revoke from your account">
+            Dotlo MCP 使用 Rust 编写，通过标准输入输出与 Codex、Claude Code、Cursor、Claude Desktop 和 VS Code 通信。浏览器配对码 + Passkey 确认授权，支持只读模式与网页端随时吊销
+          </p>
+          <div class="mcp-badges">
+            <span class="chip">Codex</span>
+            <span class="chip">Claude Code</span>
+            <span class="chip">Cursor</span>
+            <span class="chip">Claude Desktop</span>
+            <span class="chip">VS Code</span>
+          </div>
+          <div class="mcp-links">
+            <a class="button primary" href="https://github.com/dolot-org/dolot/releases" target="_blank" rel="noopener" data-zh="下载 MCP 发行版" data-en="Download MCP Releases">下载 MCP 发行版</a>
+          </div>
+        </div>
+
+        <div class="mcp-terminal" aria-label="MCP 安装示例">
+          <div class="terminal-head">
+            <span class="mono">dotlo-mcp</span>
+            <div class="tab-group" role="tablist">
+              <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="unix">Linux / macOS</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-tab="win">Windows</button>
+            </div>
+          </div>
+          <pre class="terminal-code mono" id="mcp-cmd">bash ./install-mcp.sh --url https://app.dotlo.org</pre>
+          <div class="terminal-foot">
+            <span class="mono muted" data-zh="支持 --read-only 只读授权 · 30 天有效期" data-en="Supports --read-only mode · 30-day token">支持 --read-only 只读授权 · 30 天有效期</span>
+            <button class="button secondary copy-btn" type="button" data-copy-target="mcp-cmd" data-zh="复制命令" data-en="Copy">复制命令</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Self-hosting / Quickstart -->
+    <section class="container section" id="deploy">
+      <div class="section-head">
+        <span class="eyebrow" data-zh="快速部署" data-en="Self-hosting">快速部署</span>
+        <h2 data-zh="五分钟跑起本地模拟或生产实例" data-en="Run locally with mock DNS or deploy to Cloudflare">五分钟跑起本地模拟或生产实例</h2>
+        <p data-zh="内置 CF_MOCK=true 模拟模式，无需真实 Cloudflare Zone 即可在本地 D1 上完整体验注册、解析与邮件流程" data-en="Includes CF_MOCK=true simulation mode so you can test claims, DNS records, and mail locally against D1 without a live zone">
+          内置 CF_MOCK=true 模拟模式，无需真实 Cloudflare Zone 即可在本地 D1 上完整体验注册、解析与邮件流程
+        </p>
+      </div>
+
+      <div class="deploy-grid">
+        <div class="deploy-box">
+          <div class="deploy-head">
+            <h3 data-zh="本地开发与模拟" data-en="Local development">本地开发与模拟</h3>
+            <button class="button secondary copy-btn" type="button" data-copy-target="dev-cmd" data-zh="复制" data-en="Copy">复制</button>
+          </div>
+          <pre class="code-block mono" id="dev-cmd">pnpm install --frozen-lockfile
+cp .dev.vars.example .dev.vars
+pnpm db:migrate:local
+pnpm dev:api
+# 在另一个终端运行 pnpm dev</pre>
+        </div>
+
+        <div class="deploy-box">
+          <div class="deploy-head">
+            <h3 data-zh="构建与部署 Worker" data-en="Build & deploy Worker">构建与部署 Worker</h3>
+            <button class="button secondary copy-btn" type="button" data-copy-target="prod-cmd" data-zh="复制" data-en="Copy">复制</button>
+          </div>
+          <pre class="code-block mono" id="prod-cmd">pnpm db:migrate:remote
+pnpm build
+pnpm check:worker
+pnpm deploy</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <div class="footer-brand">
+      <span class="logo-mark small" aria-hidden="true"><i></i></span>
+      <span data-zh="Dotlo 开源子域名与 DNS 平台 · AGPL-3.0" data-en="Dotlo Open-source Subdomain & DNS Platform · AGPL-3.0">Dotlo 开源子域名与 DNS 平台 · AGPL-3.0</span>
+    </div>
+    <nav class="footer-nav" aria-label="站点链接">
+      <a href="https://app.dotlo.org/" target="_blank" rel="noopener" data-zh="进入应用" data-en="Open App">进入应用</a>
+      <a href="https://app.dotlo.org/directory" target="_blank" rel="noopener" data-zh="域名目录" data-en="Directory">域名目录</a>
+      <a href="https://github.com/dolot-org/dolot" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/dolot-org/dolot/releases" target="_blank" rel="noopener" data-zh="发行版" data-en="Releases">发行版</a>
+      <a href="https://www.cloudflare.com/" target="_blank" rel="noopener" data-zh="致谢 Cloudflare" data-en="Cloudflare">致谢 Cloudflare</a>
+    </nav>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

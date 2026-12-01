@@ -14,6 +14,7 @@ import { admin } from './routes/admin';
 import { auth } from './routes/auth';
 import { domains, transfers } from './routes/domains';
 import { mail } from './routes/mail';
+import { isMcpWrite, mcp } from './routes/mcp';
 import { publicRoutes } from './routes/public';
 
 const app = new Hono<AppEnv>().basePath('/api');
@@ -23,7 +24,8 @@ app.use('*', async (c, next) => {
   c.header('X-Content-Type-Options', 'nosniff');
   const source = sourceLinks(c.env.SOURCE_REPOSITORY, c.env.SOURCE_REVISION);
   c.header('Link', `<${source.archive}>; rel="related"; title="Corresponding Source"`);
-  if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method)) {
+  const nativeMcp = c.req.header('x-dotlo-client') === 'mcp' && isMcpWrite(c.req.path, c.req.method);
+  if (!nativeMcp && !['GET', 'HEAD', 'OPTIONS'].includes(c.req.method)) {
     if (c.req.header('x-dotlo-client') !== 'web' || c.req.header('sec-fetch-site') === 'cross-site') fail(403, 'csrf');
     rpInfo(c);
   }
@@ -36,6 +38,7 @@ app.use('*', (c, next) => c.req.method === 'PUT' && /^\/api\/mail\/drafts\/[^/]+
 app.use('*', sessionMiddleware);
 app.route('/', publicRoutes);
 app.route('/auth', auth);
+app.route('/mcp', mcp);
 app.route('/account', account);
 app.route('/domains', domains);
 app.route('/mail', mail);

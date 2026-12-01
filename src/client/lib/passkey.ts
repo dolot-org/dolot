@@ -14,11 +14,14 @@ async function browserAction<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-export async function signIn() {
-  const { challengeId, options } = await api<Challenge<PublicKeyCredentialRequestOptionsJSON>>('/auth/login/options', 'POST');
+async function authenticate<T>(path: string, data?: object) {
+  const { challengeId, options } = await api<Challenge<PublicKeyCredentialRequestOptionsJSON>>(path + '/options', 'POST', data);
   const response = await browserAction(() => startAuthentication({ optionsJSON: options }));
-  return api<Me>('/auth/login/verify', 'POST', { challengeId, response });
+  return api<T>(path + '/verify', 'POST', { challengeId, response });
 }
+
+export const signIn = () => authenticate<Me>('/auth/login');
+export const approveMcp = (code: string) => authenticate<{ username: string }>('/mcp/approve', { code });
 
 async function register<T>(path: string, data?: object) {
   const { challengeId, options } = await api<Challenge<PublicKeyCredentialCreationOptionsJSON>>(path + '/options', 'POST', data);

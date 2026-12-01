@@ -249,6 +249,7 @@ admin.patch('/users/:id', async (c) => {
   if (!result.meta.changes) fail(409, 'status_invalid');
   await DB.batch([
     DB.prepare("DELETE FROM sessions WHERE user_id = ?1 AND EXISTS (SELECT 1 FROM users WHERE id = ?1 AND status = 'banned')").bind(id),
+    DB.prepare("DELETE FROM mcp_authorizations WHERE user_id = ?1 AND EXISTS (SELECT 1 FROM users WHERE id = ?1 AND status = 'banned')").bind(id),
     adminAudit(c, 'user.update', 'user', id, user.username, { role, status, quota }),
   ]);
   return c.json({ ok: true });

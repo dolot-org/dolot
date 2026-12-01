@@ -1,0 +1,25 @@
+[package]
+name = "dotlo-mcp"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+repository = "https://github.com/dolot-org/dolot"
+description = "Manage your Dotlo domains and DNS from an MCP client"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4.6", features = ["derive", "env"] }
+dirs = "6"
+open = "5"
+reqwest = { version = "0.13", default-features = false, features = ["json", "native-tls", "query"] }
+rmcp = { version = "3.11", features = ["transport-io"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+toml_edit = "0.25"
+url = { version = "2", features = ["serde"] }
+which = "8"
+
+[profile.release]
+strip = true

@@ -11,7 +11,8 @@ import { Admin } from './pages/Admin';
 import { Directory, DirectoryDomainPage } from './pages/Directory';
 import { Claim, DomainDetail, Home } from './pages/Domains';
 import { Inbox } from './pages/Inbox';
-import { About, Agreement, Terms } from './pages/Legal';
+import { McpApproval } from './pages/Mcp';
+import { About, Agreement, Privacy, Terms } from './pages/Legal';
 import { InstallGate, NotFound, Report, SignIn, SignUp, Welcome } from './pages/Public';
 
 function Access({ me, installRequired, role, children }: {
@@ -40,8 +41,10 @@ export function App() {
     void deviceFingerprint().then((fingerprint) => api('/auth/device', 'POST', { fingerprint })).catch(() => {});
   }, [userId, deviceCheck, needsInstall]);
   const information = <>
+    <Route path="mcp/authorize" element={<McpApproval />} />
     <Route path="about" element={<About contact={config?.contactEmail} />} />
     <Route path="agreement" element={<Agreement />} />
+    <Route path="privacy" element={<Privacy />} />
     <Route path="terms" element={<Terms />} />
     <Route path="directory" element={<Directory />} />
     <Route path="directory/:fqdn" element={<DirectoryDomainPage />} />

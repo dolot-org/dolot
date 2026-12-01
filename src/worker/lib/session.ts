@@ -98,6 +98,6 @@ export const requireAdmin = createMiddleware<AppEnv>(async (c, next) => {
 
 /** 只接受已安装应用发出的请求 服务端只能做到这一层 真正的拦截在前端 */
 export const pwaGuard = createMiddleware<AppEnv>(async (c, next) => {
-  if (c.env.REQUIRE_PWA !== 'false' && c.req.header('x-dotlo-display') !== 'standalone') fail(428, 'pwa_required');
+  if (!c.get('mcpScope') && c.env.REQUIRE_PWA !== 'false' && c.req.header('x-dotlo-display') !== 'standalone') fail(428, 'pwa_required');
   await next();
 });

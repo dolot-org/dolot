@@ -58,6 +58,7 @@ export function AppShell({ me }: { me: Me | null }) {
         <Link to="/about">{tr('关于', 'About')}</Link>
         <a className="source-link" href={source.archive}>{tr('下载对应源码', 'Download corresponding source')}</a>
         <Link to="/agreement">{tr('用户协议', 'User Agreement')}</Link>
+        <Link to="/privacy">{tr('隐私政策', 'Privacy Policy')}</Link>
         <Link to="/terms">{tr('服务条款', 'Terms of Service')}</Link>
         <Link to="/report">{tr('举报滥用', 'Report abuse')}</Link>
       </nav>
